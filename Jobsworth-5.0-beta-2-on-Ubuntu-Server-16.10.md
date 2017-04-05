@@ -29,7 +29,7 @@ sudo apt-get install mysql-server
 #It will ask you to set the root password, remember it
 
 #Next let's create a new database and a user (in this step it will ask you for the password set before)
-mysql.exe -u root -p
+mysql -u root -p
 ```
 Now it will ask for the password you set before.
 
