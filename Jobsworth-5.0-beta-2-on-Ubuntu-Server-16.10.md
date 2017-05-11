@@ -28,7 +28,7 @@ sudo apt-get install openssh-server
 In ubuntu type
 ```bash
 sudo apt-get update
-sudo apt-get install mysql-server
+sudo apt-get install mariadb-server #it can also be mysql-server
 #It will ask you to set the root password, remember it
 
 #Next let's create a new database and a user (in this step it will ask you for the password set before)
@@ -83,6 +83,7 @@ sudo chgrp -R tomcat /opt/tomcat
 sudo chmod -R g+r conf
 sudo chmod g+x conf
 sudo chown -R tomcat webapps/ work/ temp/ logs/
+sudo chmod 775 -R conf/ logs/ webapps/
 ```
 ### Tomcat Service
 Now we will add the tomcat Service, in this step you will write the `tomcat.service` file
@@ -140,6 +141,8 @@ Let's stop the service to configure the rest without problems.
 sudo systemctl stop tomcat
 ```
 
+<details>
+<summary>Optional step: configure tomcat management pages. Click to see</summary>
 ### OPTIONAL: Edit the tomcat-users.xml file
 Edit the file so you can access the manager tomcat pages
 ````
@@ -171,10 +174,13 @@ The original third line was:
 ```xml
      allow="127\.\d+\.\d+\.\d+|::1|0:0:0:0:0:0:0:1" />
 ```
+</details>
+
 # 2 INSTALL JOBSWORTH
 
 ## 2.1 EDIT the context.xml file
-This is very important, in this step we will configure the database access for the application
+This is very important, in this step we will configure the database access for the application in the tomcat context.xml file
+Open the file to edit:
 ```sh
 sudo nano /opt/tomcat/conf/context.xml
 ```
@@ -218,15 +224,11 @@ template file go to: <https://github.com/ari/jobsworth/blob/master/config/contex
 Now lets create the special folders used by the app and give the necessary permissions:
 ```sh
 cd /var
-sudo mkdir jobsworth
-sudo chown tomcat jobsworth
-sudo chgrp tomcat jobsworth
-sudo chmod 774 jobsworth
+mkdir -p jobsworth/assets
 
-sudo mkdir jobsworth/assets
-sudo chown tomcat jobsworth/assets
-sudo chgrp tomcat jobsworth/assets
-sudo chmod 774 jobsworth/assets
+chown -R tomcat jobsworth
+chgrp -R tomcat jobsworth
+chmod -R 775 jobsworth
 ```
 If you don't do this, you might get errors when logging in.
 
@@ -240,14 +242,13 @@ rm -rf webapps/ROOT
 ```
 Now copy the `ROOT.war` file from the latest github release, you can download it 
 from here: https://github.com/ari/jobsworth/releases, and save it inside the /opt/tomcat/webapps folder,
-or you can try this to download it directly (untested!!):
+or you can try this to download it directly:
 ```bash
 cd /opt/tomcat/webapps
-curl -O https://github.com/ari/jobsworth/releases/download/5.0b2/ROOT.war
-cd ..
-```
-AFTER downloading the file, set the permissions to the tomcat user
-```bash
+wget https://github.com/ari/jobsworth/releases/download/5.0b2/ROOT.war
+
+# AFTER downloading the file, set the permissions to the tomcat user
+
 sudo chown tomcat webapps/ROOT.war
 sudo chgrp tomcat webapps/ROOT.war
 ```
@@ -257,13 +258,13 @@ sudo chgrp tomcat webapps/ROOT.war
 sudo systemctl start tomcat
 
 # OPTIONAL: give permissions so everyone can read the logs
-sudo chmod 664 logs/*
+chmod 664 /opt/tomcat/logs/*
 ```
-Wait a little and try to access jobsworth from a webbrowser 
-using: <http://&lt;ip-of-virtual-machine&gt;:8080/>  (remember to put your corresponding ip address)
+Wait a little and try to access jobsworth from a web browser 
+using: <http://&lt;your-ip&gt;:8080/>  (remember to put your corresponding ip address)
 
 You should see the login page (it might take a while the first time)
-Now you can login with the default `admin` user and `password` as password.
+Now you can login with the default credentials, user: `admin` and password: `password`.
 
 If you see any errors look at the files in the `/opt/tomcat/logs` directory.
 
