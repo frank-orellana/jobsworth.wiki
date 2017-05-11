@@ -28,7 +28,7 @@ sudo apt-get install openssh-server
 In ubuntu type
 ```bash
 sudo apt-get update
-sudo apt-get install mariadb-server #it can also be mysql-server
+sudo apt-get install mariadb-server  #it can also be mysql-server
 #It will ask you to set the root password, remember it
 
 #Next let's create a new database and a user (in this step it will ask you for the password set before)
@@ -51,7 +51,7 @@ grant all privileges on jobsworth.* to jw@localhost with grant option;
 For tomcat we will neee to install the JDK
 ### Java JDK
 ```bash
-sudo apt-get install default-jdk
+sudo apt-get install openjdk-8-jdk
 ```
 Then we will add a tomcat group and user (we will use this to run it as a service, so it's optional but recommended)
 ### Tomcat User
@@ -68,7 +68,7 @@ sudo usermod -a -G tomcat yourUserName
 Now we will download the tomcat compressed file (This version worked for me without problems)
 ```bash
 cd /tmp
-curl -O http://www-us.apache.org/dist/tomcat/tomcat-9/v9.0.0.M19/bin/apache-tomcat-9.0.0.M19.tar.gz
+wget http://www-us.apache.org/dist/tomcat/tomcat-9/v9.0.0.M19/bin/apache-tomcat-9.0.0.M19.tar.gz
 ```
 Then extract the file into the tomcat installation directory
 ```bash
@@ -225,7 +225,7 @@ Now lets create the special folders used by the app and give the necessary permi
 ```sh
 cd /var
 mkdir -p jobsworth/assets
-
+   
 chown -R tomcat jobsworth
 chgrp -R tomcat jobsworth
 chmod -R 775 jobsworth
@@ -258,9 +258,9 @@ sudo chgrp tomcat webapps/ROOT.war
 sudo systemctl start tomcat
 
 # OPTIONAL: give permissions so everyone can read the logs
-chmod 664 /opt/tomcat/logs/*
+sudo chmod 664 /opt/tomcat/logs/*
 ```
-Wait a little and try to access jobsworth from a web browser 
+Wait a little and try to access jobsworth from a webbrowser 
 using: <http://&lt;your-ip&gt;:8080/>  (remember to put your corresponding ip address)
 
 You should see the login page (it might take a while the first time)
